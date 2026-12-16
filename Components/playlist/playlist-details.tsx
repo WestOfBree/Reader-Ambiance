@@ -6,10 +6,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlay, faShuffle } from "@fortawesome/free-solid-svg-icons";
 import { theme } from "@/lib/lib";
 import { trackHasTag } from "@/lib/library";
-import { useLibrary } from "../../library-provider";
-import { PageSkeleton } from "../../loading-skeleton";
-import { usePlayer } from "../../player-provider";
-import TrackRow from "../../browse/track-row";
+import { useLibrary } from "@/Components/library-provider";
+import { PageSkeleton } from "@/Components/loading-skeleton";
+import { usePlayer } from "@/Components/player-provider";
+import TrackRow from "@/Components/browse/track-row";
+import BookCover from "@/Components/book-cover";
 
 type Props = { id: string };
 
@@ -22,8 +23,8 @@ const PlaylistDetails = ({ id }: Props) => {
   const customCount = playlistTracks.filter((t) => t.custom).length;
 
   const back = (
-    <Link href="/browse" className="min-h-11 self-start py-2 text-sm font-medium text-rose-600 hover:underline">
-      ← Back to browse
+    <Link href={playlist?.book ? "/library" : "/browse"} className="min-h-11 self-start py-2 text-sm font-medium text-rose-600 hover:underline">
+      ← Back to {playlist?.book ? "library" : "browse"}
     </Link>
   );
 
@@ -50,10 +51,13 @@ const PlaylistDetails = ({ id }: Props) => {
   return (
     <article aria-labelledby="playlist-h" className="flex flex-col gap-3">
       {back}
-      <h1 id="playlist-h" className={theme.heading}>
-        <span aria-hidden="true">{playlist.emoji} </span>
-        {playlist.name}
-      </h1>
+      <div className="flex items-start gap-3">
+        {playlist.book && <BookCover book={playlist.book} className="w-24 shrink-0" />}
+        <h1 id="playlist-h" className={theme.heading}>
+          {!playlist.book && <span aria-hidden="true">{playlist.emoji} </span>}
+          {playlist.book?.title ?? playlist.name}
+        </h1>
+      </div>
 
       <dl className={`${theme.card} grid grid-cols-3 gap-2 text-center text-sm`}>
         <div>
@@ -70,13 +74,27 @@ const PlaylistDetails = ({ id }: Props) => {
         </div>
       </dl>
       <p className={theme.muted}>{playlist.custom ? "Custom playlist" : "Default playlist"}</p>
+      {playlist.book && (
+        <p className={`${theme.card} ${theme.muted}`}>
+          Book:{" "}
+          <a
+            href={`https://openlibrary.org${playlist.book.key}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={theme.link}
+          >
+            {playlist.book.title} (opens Open Library in a new tab)
+          </a>
+          {playlist.book.authors.length > 0 && ` · ${playlist.book.authors.join(", ")}`}
+        </p>
+      )}
 
       {playlistTracks.length > 0 ? (
         <>
           <div className="flex gap-2 self-start">
             <button
               type="button"
-              onClick={() => playQueue(playlistTracks, 0, playlist.name)}
+              onClick={() => playQueue(playlistTracks, 0, playlist.name, true)}
               aria-label={`Play all ${playlist.name} tracks`}
               className={theme.playButton}
             >

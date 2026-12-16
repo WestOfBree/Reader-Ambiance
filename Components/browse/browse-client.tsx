@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import { theme } from "@/lib/lib";
 import { restoreDefaultPlaylists, trackHasTag, type Playlist } from "@/lib/library";
-import { useLibrary } from "../library-provider";
-import { LoadingCards } from "../loading-skeleton";
-import AddTrackForm from "./add-track-form";
-import NewPlaylistForm from "./new-playlist-form";
-import PlaylistCard from "./playlist-card";
-import TrackRow from "./track-row";
+import { useLibrary } from "@/Components/library-provider";
+import { LoadingCards } from "@/Components/loading-skeleton";
+import LibraryTools from "@/Components/browse/library-tools";
+import PlaylistCard from "@/Components/browse/playlist-card";
+import TrackRow from "@/Components/browse/track-row";
 
 const STATUS_NOTICE: Record<string, string> = {
   "signed-out": "Sign in again to save changes to your library.",
@@ -26,7 +25,7 @@ const BrowseClient = () => {
   const results = useMemo(() => {
     const term = text.trim().toLowerCase();
     return playlists.filter(
-      (p) => (!selected || p.id === selected) && (!term || p.name.toLowerCase().includes(term)),
+      (p) => (!selected || p.id === selected) && (!term || p.name.toLowerCase().includes(term) || p.book?.title.toLowerCase().includes(term)),
     );
   }, [playlists, selected, text]);
 
@@ -115,8 +114,7 @@ const BrowseClient = () => {
         </>
       )}
 
-      <NewPlaylistForm disabled={!editable} />
-      <AddTrackForm disabled={!editable} />
+      <LibraryTools disabled={!editable} />
     </section>
   );
 };

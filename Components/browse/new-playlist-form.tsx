@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { theme } from "@/lib/lib";
 import { PLAYLIST_EMOJIS, addPlaylist } from "@/lib/library";
-import { useLibrary } from "../library-provider";
-import EmojiField from "../emoji-field";
+import { useLibrary } from "@/Components/library-provider";
+import EmojiField from "@/Components/emoji-field";
 
 const NewPlaylistForm = ({ disabled }: { disabled: boolean }) => {
   const { update } = useLibrary();
@@ -19,7 +19,7 @@ const NewPlaylistForm = ({ disabled }: { disabled: boolean }) => {
   };
 
   return (
-    <form onSubmit={submit} className={`${theme.card} flex flex-col gap-3`}>
+    <form onSubmit={submit} className="flex flex-col gap-3">
       <h2 className="font-serif text-xl font-semibold text-slate-900">New playlist</h2>
       <label htmlFor="new-pl-name" className="text-sm font-medium">Name</label>
       <input

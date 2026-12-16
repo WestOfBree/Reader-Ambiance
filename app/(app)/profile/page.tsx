@@ -10,9 +10,6 @@ const ProfilePage = async () => {
       <div className={theme.card}>
         <p className="font-medium">{session?.name}</p>
         {session?.email && <p className={theme.muted}>{session.email}</p>}
-        <p className={theme.muted}>
-          {session?.provider === "goodreads" ? "Connected to Goodreads" : "Goodreads not connected yet"}
-        </p>
       </div>
     </section>
   );

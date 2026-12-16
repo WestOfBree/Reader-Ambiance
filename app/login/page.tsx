@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { theme } from "@/lib/lib";
-import LoginForm from "./login-form";
+import LoginForm from "@/Components/login/login-form";
 
 const RedirectIfSignedIn = async () => {
   if (await getSession()) redirect("/browse");
@@ -19,7 +19,7 @@ const LoginPage = () => {
         <p className="text-4xl" aria-hidden="true">📚🎶</p>
         <h1 className={`${theme.heading} mt-2`}>Reader Ambiance</h1>
         <p className={`${theme.muted} mb-6 mt-1`}>
-          Sound that fits the chapter you&apos;re in. Sign in to save the tracks you love with each book.
+          Sound that fits the chapter you&apos;re in. Sign in to save your favorite tracks.
         </p>
         <LoginForm />
       </div>

@@ -52,6 +52,7 @@ const LoginForm = () => {
       await finish(await action());
     } catch (err) {
       setError(friendlyError(err));
+    } finally {
       setBusy(false);
     }
   };
@@ -132,15 +133,6 @@ const LoginForm = () => {
       >
         Continue with Google
       </button>
-      <button
-        type="button"
-        disabled
-        aria-label="Sign in with Goodreads (coming soon)"
-        className={`${theme.buttonGhost} cursor-not-allowed opacity-60`}
-      >
-        Goodreads — coming soon
-      </button>
-
       <p role="alert" className="min-h-5 text-sm text-red-600">{error}</p>
     </div>
   );

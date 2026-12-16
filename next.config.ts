@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Thumbnails and icons are tiny or remote; skipping Vercel Image Optimization keeps us off its free-tier quotas
+  images: { unoptimized: true },
   partialPrefetching: true,
   turbopack: {
     rules: {

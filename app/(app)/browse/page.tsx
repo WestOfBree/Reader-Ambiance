@@ -1,4 +1,4 @@
-import BrowseClient from "./browse-client";
+import BrowseClient from "@/Components/browse/browse-client";
 
 const BrowsePage = () => <BrowseClient />;
 

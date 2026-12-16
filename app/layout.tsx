@@ -3,8 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
-import ThemeSync from "./theme-sync";
-import TapFeedback from "./tap-feedback";
+import ThemeSync from "@/Components/theme-sync";
+import TapFeedback from "@/Components/tap-feedback";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // The stylesheet is imported above, so skip Font Awesome's runtime CSS injection

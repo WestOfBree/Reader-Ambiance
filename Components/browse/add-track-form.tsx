@@ -4,8 +4,8 @@ import { useState } from "react";
 import { theme } from "@/lib/lib";
 import { addTrack } from "@/lib/library";
 import { parseYouTubeId } from "@/lib/tracks";
-import { useLibrary } from "../library-provider";
-import TagPicker from "./tag-picker";
+import { useLibrary } from "@/Components/library-provider";
+import TagPicker from "@/Components/browse/tag-picker";
 
 const AddTrackForm = ({ disabled }: { disabled: boolean }) => {
   const { playlists, update } = useLibrary();
@@ -48,7 +48,7 @@ const AddTrackForm = ({ disabled }: { disabled: boolean }) => {
   };
 
   return (
-    <form onSubmit={submit} className={`${theme.card} flex flex-col gap-3`}>
+    <form onSubmit={submit} className="flex flex-col gap-3">
       <h2 className="font-serif text-xl font-semibold text-slate-900">Add your own track</h2>
       <label htmlFor="track-url" className="text-sm font-medium">YouTube link</label>
       <input

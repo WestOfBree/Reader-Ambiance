@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { theme } from "@/lib/lib";
-import LogoutButton from "./logout-button";
-import NavTabs from "./nav-tabs";
-import MiniPlayer from "./mini-player";
-import { PageSkeleton } from "./loading-skeleton";
-import { PlayerProvider } from "./player-provider";
-import { LibraryProvider } from "./library-provider";
+import LogoutButton from "@/Components/logout-button";
+import NavTabs from "@/Components/nav-tabs";
+import MiniPlayer from "@/Components/mini-player";
+import { PageSkeleton } from "@/Components/loading-skeleton";
+import { PlayerProvider } from "@/Components/player-provider";
+import { LibraryProvider } from "@/Components/library-provider";
 
 // Reads the session cookie, so it must render inside Suspense
 const AuthGate = async ({ children }: { children: React.ReactNode }) => {
@@ -18,7 +18,7 @@ const AuthGate = async ({ children }: { children: React.ReactNode }) => {
 const AppLayout = ({ children }: { children: React.ReactNode }) => (
   <PlayerProvider>
     <LibraryProvider>
-    <div className={`min-h-dvh pb-40 ${theme.page}`}>
+    <div className={`min-h-dvh pb-52 ${theme.page}`}>
       <header className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
         <span className="font-serif text-lg font-semibold">📚 Reader Ambiance</span>
         <LogoutButton />

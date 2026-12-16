@@ -1,19 +1,22 @@
 import type { Track } from "./tracks";
 import { DEFAULT_TRACKS } from "./tracks";
 import { EMOTIONS } from "./lib";
+import type { Book } from "./open-library";
+import { addBook } from "./book-library";
 
-export type Playlist = { id: string; name: string; emoji: string; custom?: boolean };
+export type Playlist = { id: string; name: string; emoji: string; custom?: boolean; book?: Book };
 
 // One Firestore document per user (users/{uid}); everything here is account-specific
 export type Library = {
-  playlists: Record<string, { name: string; emoji: string; custom?: boolean }>; // custom playlists + renamed defaults
+  playlists: Record<string, { name: string; emoji: string; custom?: boolean; book?: Book }>; // custom playlists + renamed defaults
   deleted: string[]; // hidden default playlist ids
   tracks: Track[]; // tracks the user added
   tagOverrides: Record<string, string[]>; // retagged default tracks, by video id
   favorites: string[]; // favorited video ids
+  books: Book[]; // books saved independently of playlists
 };
 
-export const EMPTY_LIBRARY: Library = { playlists: {}, deleted: [], tracks: [], tagOverrides: {}, favorites: [] };
+export const EMPTY_LIBRARY: Library = { playlists: {}, deleted: [], tracks: [], tagOverrides: {}, favorites: [], books: [] };
 
 export const PLAYLIST_EMOJIS = ["🎵", "🌧️", "🔥", "🌸", "🌊", "🏰", "🚀", "🕯️", "🌲", "✨", "🌃", "🐉", "☕"];
 
@@ -27,7 +30,11 @@ export const getPlaylists = (lib: Library): Playlist[] => {
   const custom = Object.entries(lib.playlists)
     .filter(([, p]) => p.custom)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([id, p]) => ({ id, name: p.name, emoji: p.emoji, custom: true }));
+    .map(([id, p]) => {
+      const saved = p.book && (lib.books ?? []).find((item) => item.key === p.book?.key);
+      const book = p.book && { ...p.book, ...saved };
+      return { id, name: p.name, emoji: p.emoji, custom: true, ...(book ? { book } : {}) };
+    });
   return [...defaults, ...custom];
 };
 
@@ -40,11 +47,11 @@ export const trackHasTag = (track: Track, playlistId: string): boolean => track.
 
 const isCustomTrack = (lib: Library, id: string) => lib.tracks.some((t) => t.id === id);
 
-export const addPlaylist = (lib: Library, name: string, emoji: string): Library => ({
+export const addPlaylist = (lib: Library, name: string, emoji: string, book?: Book): Library => ({
   ...lib,
   playlists: {
     ...lib.playlists,
-    [`u_${Date.now().toString(36)}`]: { name: name.trim(), emoji, custom: true },
+    [`u_${Date.now().toString(36)}`]: { name: name.trim(), emoji, custom: true, ...(book ? { book } : {}) },
   },
 });
 
@@ -55,8 +62,11 @@ export const updatePlaylist = (lib: Library, id: string, name: string, emoji: st
 
 export const removePlaylist = (lib: Library, id: string): Library => {
   if (lib.playlists[id]?.custom) {
-    const rest = Object.fromEntries(Object.entries(lib.playlists).filter(([key]) => key !== id));
-    return { ...lib, playlists: rest };
+    const book = lib.playlists[id].book;
+    const saved = book && (lib.books ?? []).find((item) => item.key === book.key);
+    const withBook = book ? addBook(lib, { ...book, ...saved }) : lib;
+    const rest = Object.fromEntries(Object.entries(withBook.playlists).filter(([key]) => key !== id));
+    return { ...withBook, playlists: rest };
   }
   return { ...lib, deleted: [...lib.deleted, id] };
 };
@@ -80,6 +90,22 @@ export const removeCustomTrack = (lib: Library, id: string): Library => ({
   tracks: lib.tracks.filter((t) => t.id !== id),
   favorites: lib.favorites.filter((f) => f !== id),
 });
+
+// Creates a playlist and files every imported video under it (plus any extra playlists chosen)
+export const importPlaylist = (
+  lib: Library,
+  name: string,
+  emoji: string,
+  items: { id: string; title: string }[],
+  extraTags: string[] = [],
+): Library => {
+  const id = `u_${Date.now().toString(36)}`;
+  const withPlaylist: Library = {
+    ...lib,
+    playlists: { ...lib.playlists, [id]: { name: name.trim(), emoji, custom: true } },
+  };
+  return items.reduce((acc, t) => addTrack(acc, t.id, t.title, [id, ...extraTags]), withPlaylist);
+};
 
 export const toggleFavorite = (lib: Library, id: string): Library => ({
   ...lib,

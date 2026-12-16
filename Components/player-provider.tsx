@@ -10,12 +10,17 @@ import {
   useState,
 } from "react";
 import type { Track } from "@/lib/tracks";
+import { shufflePlaylist, shuffleTracks } from "@/lib/queue-shuffle";
+import { normalizePlayerSeconds } from "@/lib/player-time";
 
 type YTPlayer = {
   loadVideoById: (id: string) => void;
   playVideo: () => void;
   pauseVideo: () => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (v: number) => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
   destroy: () => void;
 };
 
@@ -38,15 +43,20 @@ type PlayerContextValue = {
   current: Track | null;
   isPlaying: boolean;
   isLoading: boolean;
+  elapsed: number;
+  duration: number;
   volume: number;
   shuffle: boolean;
+  repeatOne: boolean;
   // `shuffleOverride: true` shuffles the queue and starts on a random track
   playQueue: (tracks: Track[], startIndex?: number, label?: string, shuffleOverride?: boolean) => void;
   toggle: () => void;
   next: () => void;
   previous: () => void;
+  seek: (seconds: number) => void;
   setVolume: (v: number) => void;
   setShuffle: (on: boolean) => void;
+  setRepeatOne: (on: boolean) => void;
 };
 
 const PlayerContext = createContext<PlayerContextValue | null>(null);
@@ -55,16 +65,6 @@ export const usePlayer = (): PlayerContextValue => {
   const ctx = useContext(PlayerContext);
   if (!ctx) throw new Error("usePlayer must be used inside PlayerProvider");
   return ctx;
-};
-
-// Fisher-Yates shuffle that keeps `first` at the front
-const shuffleTracks = (tracks: Track[], first: Track): Track[] => {
-  const rest = tracks.filter((t) => t !== first);
-  for (let i = rest.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [rest[i], rest[j]] = [rest[j], rest[i]];
-  }
-  return [first, ...rest];
 };
 
 const loadYouTubeApi = (): Promise<YTNamespace> =>
@@ -94,14 +94,27 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
   const volumeRef = useRef(70);
   const originalRef = useRef<Track[]>([]);
   const shuffleRef = useRef(false);
+  const repeatOneRef = useRef(false);
 
   const [queue, setQueue] = useState<Track[]>([]);
   const [index, setIndex] = useState(0);
   const [label, setLabel] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(70);
   const [shuffle, setShuffleState] = useState(false);
+  const [repeatOne, setRepeatOneState] = useState(false);
+
+  const syncProgress = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || !readyRef.current) return;
+    const time = player.getCurrentTime();
+    const length = player.getDuration();
+    setElapsed(normalizePlayerSeconds(time));
+    setDuration(normalizePlayerSeconds(length));
+  }, []);
 
   // Loads the track at `i`, wrapping around the queue
   const loadAt = useCallback((i: number) => {
@@ -111,6 +124,8 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
     indexRef.current = n;
     setIndex(n);
     setIsLoading(true);
+    setElapsed(0);
+    setDuration(0);
     if (playerRef.current && readyRef.current) playerRef.current.loadVideoById(q[n].id);
     else pendingRef.current = q[n].id;
   }, []);
@@ -144,7 +159,8 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
             if (e.data === 3) setIsLoading(true);
             else if (playing || e.data === 2 || e.data === 5 || e.data === YT.PlayerState.ENDED) setIsLoading(false);
             if (playing) errorsRef.current = 0;
-            if (e.data === YT.PlayerState.ENDED) loadAt(indexRef.current + 1);
+            if (playing || e.data === 2 || e.data === 5) syncProgress();
+            if (e.data === YT.PlayerState.ENDED) loadAt(indexRef.current + (repeatOneRef.current ? 0 : 1));
           },
           // Skip tracks that can't be embedded; stop if every track fails
           onError: () => {
@@ -162,7 +178,13 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [loadAt]);
+  }, [loadAt, syncProgress]);
+
+  useEffect(() => {
+    if (!isPlaying || isLoading) return;
+    const timer = window.setInterval(syncProgress, 1000);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, isLoading, syncProgress]);
 
   const playQueue = useCallback(
     (tracks: Track[], startIndex = 0, nextLabel = "", shuffleOverride?: boolean) => {
@@ -175,8 +197,9 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
       let ordered = tracks;
       let start = startIndex;
       if (shuffleRef.current) {
-        const first = shuffleOverride ? tracks[Math.floor(Math.random() * tracks.length)] : tracks[startIndex];
-        ordered = shuffleTracks(tracks, first);
+        ordered = shuffleOverride
+          ? shufflePlaylist(tracks, queueRef.current)
+          : shuffleTracks(tracks, tracks[startIndex]);
         start = 0;
       }
       queueRef.current = ordered;
@@ -202,6 +225,11 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
     setIndex(nextIndex);
   }, []);
 
+  const setRepeatOne = useCallback((on: boolean) => {
+    repeatOneRef.current = on;
+    setRepeatOneState(on);
+  }, []);
+
   const toggle = useCallback(() => {
     if (isPlaying) playerRef.current?.pauseVideo();
     else playerRef.current?.playVideo();
@@ -209,6 +237,13 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
 
   const next = useCallback(() => loadAt(indexRef.current + 1), [loadAt]);
   const previous = useCallback(() => loadAt(indexRef.current - 1), [loadAt]);
+
+  const seek = useCallback((seconds: number) => {
+    if (!playerRef.current || !readyRef.current || isLoading || duration <= 0 || !Number.isFinite(seconds)) return;
+    const target = Math.max(0, Math.min(seconds, duration));
+    playerRef.current.seekTo(target, true);
+    setElapsed(target);
+  }, [duration, isLoading]);
 
   const setVolume = useCallback((v: number) => {
     volumeRef.current = v;
@@ -224,16 +259,21 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
       current: queue[index] ?? null,
       isPlaying,
       isLoading,
+      elapsed,
+      duration,
       volume,
       shuffle,
+      repeatOne,
       playQueue,
       toggle,
       next,
       previous,
+      seek,
       setVolume,
       setShuffle,
+      setRepeatOne,
     }),
-    [queue, index, label, isPlaying, isLoading, volume, shuffle, playQueue, toggle, next, previous, setVolume, setShuffle],
+    [queue, index, label, isPlaying, isLoading, elapsed, duration, volume, shuffle, repeatOne, playQueue, toggle, next, previous, seek, setVolume, setShuffle, setRepeatOne],
   );
 
   return (

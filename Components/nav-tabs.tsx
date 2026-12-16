@@ -21,7 +21,7 @@ const NavTabs = () => {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 text-xs transition active:scale-95 hover:bg-rose-50 ${
+                className={`flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] transition active:scale-95 hover:bg-rose-50 sm:text-xs ${
                   active ? "font-semibold text-rose-600" : "text-slate-600"
                 }`}
               >

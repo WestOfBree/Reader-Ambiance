@@ -7,9 +7,9 @@ import { faHeart as faHeartOutline } from "@fortawesome/free-regular-svg-icons";
 import { faCircleInfo, faHeart, faStar, faTag } from "@fortawesome/free-solid-svg-icons";
 import { removeCustomTrack, setTrackTags, toggleFavorite } from "@/lib/library";
 import type { Track } from "@/lib/tracks";
-import { useLibrary } from "../library-provider";
-import { usePlayer } from "../player-provider";
-import TagPicker from "./tag-picker";
+import { useLibrary } from "@/Components/library-provider";
+import { usePlayer } from "@/Components/player-provider";
+import TagPicker from "@/Components/browse/tag-picker";
 
 type Props = { track: Track; queue: Track[]; label: string; editable: boolean };
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import TrackDetails from "./track-details";
-import { PageSkeleton } from "../../loading-skeleton";
+import TrackDetails from "@/Components/track/track-details";
+import { PageSkeleton } from "@/Components/loading-skeleton";
 
 const TrackLoader = async ({ params }: PageProps<"/track/[id]">) => {
   const { id } = await params;

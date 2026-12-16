@@ -6,10 +6,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faPlay } from "@fortawesome/free-solid-svg-icons";
 import { theme } from "@/lib/lib";
 import { getFavoriteGroups } from "@/lib/library";
-import { useLibrary } from "../library-provider";
-import { LoadingCards } from "../loading-skeleton";
-import { usePlayer } from "../player-provider";
-import TrackRow from "../browse/track-row";
+import { useLibrary } from "@/Components/library-provider";
+import { LoadingCards } from "@/Components/loading-skeleton";
+import { usePlayer } from "@/Components/player-provider";
+import TrackRow from "@/Components/browse/track-row";
 
 const FavoritesPage = () => {
   const { status, library } = useLibrary();
@@ -57,7 +57,7 @@ const FavoritesPage = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => playQueue(tracks, 0, `${label} favorites`)}
+                  onClick={() => playQueue(tracks, 0, `${label} favorites`, true)}
                   aria-label={`Play ${label} favorites`}
                   className={theme.playButton}
                 >

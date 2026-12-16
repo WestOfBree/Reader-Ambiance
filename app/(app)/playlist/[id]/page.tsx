@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import PlaylistDetails from "./playlist-details";
-import { PageSkeleton } from "../../loading-skeleton";
+import PlaylistDetails from "@/Components/playlist/playlist-details";
+import { PageSkeleton } from "@/Components/loading-skeleton";
 
 const PlaylistLoader = async ({ params }: PageProps<"/playlist/[id]">) => {
   const { id } = await params;

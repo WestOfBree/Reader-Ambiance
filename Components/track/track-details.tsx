@@ -7,9 +7,9 @@ import { faHeart as faHeartOutline } from "@fortawesome/free-regular-svg-icons";
 import { faArrowUpRightFromSquare, faHeart, faPause, faPlay } from "@fortawesome/free-solid-svg-icons";
 import { theme } from "@/lib/lib";
 import { toggleFavorite } from "@/lib/library";
-import { useLibrary } from "../../library-provider";
-import { Skeleton } from "../../loading-skeleton";
-import { usePlayer } from "../../player-provider";
+import { useLibrary } from "@/Components/library-provider";
+import { Skeleton } from "@/Components/loading-skeleton";
+import { usePlayer } from "@/Components/player-provider";
 
 type Details = { title: string; author: string | null; authorUrl: string | null; thumbnail: string | null };
 type Fetched = { id: string; details: Details | null; error: string | null };

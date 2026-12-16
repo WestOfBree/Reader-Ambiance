@@ -1,6 +1,7 @@
 // Shared design tokens and static app data
 import {
   faBookOpen,
+  faBookBookmark,
   faGear,
   faHeart,
   faMagnifyingGlass,
@@ -11,6 +12,7 @@ import {
 export const theme = {
   page: "bg-gradient-to-b from-rose-50 via-rose-100 to-sky-50 text-slate-800",
   card: "rounded-2xl bg-surface/80 p-4 shadow-sm ring-1 ring-rose-100",
+  bookCard: "relative overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-br from-surface via-rose-50 to-rose-100 p-4 shadow-sm ring-1 ring-rose-100",
   heading: "font-serif text-2xl font-semibold text-slate-900",
   muted: "text-sm text-slate-600",
   link: "text-rose-600 hover:underline",  
@@ -26,6 +28,7 @@ export const theme = {
 
 export const NAV_TABS: readonly { href: string; label: string; icon: IconDefinition }[] = [
   { href: "/browse", label: "Browse", icon: faMagnifyingGlass },
+  { href: "/library", label: "Library", icon: faBookBookmark },
   { href: "/favorites", label: "Favorites", icon: faHeart },
   { href: "/friends", label: "Friends", icon: faUserGroup },
   { href: "/profile", label: "Profile", icon: faBookOpen },
