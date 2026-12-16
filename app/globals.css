@@ -12,15 +12,102 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Brand palette. The "rose" scale is deliberately overridden with soft floral tones
+ * (blush, lilac, orchid), so every rose-* class in the app picks up the pastel theme.
+ */
+@theme {
+  --color-rose-50: #fcf7fb;
+  --color-rose-100: #f6eaf4;
+  --color-rose-200: #ecd5ea;
+  --color-rose-300: #dfbbe0;
+  --color-rose-400: #cc9ad3;
+  --color-rose-500: #c47fb4;
+  --color-rose-600: #8c4d9e;
+  --color-rose-700: #6f3a80;
+
+  --color-surface: #ffffff;
+  /* Filled buttons (play, primary actions) are pastel with dark text for contrast */
+  --color-accent: #e6c8ee;
+  --color-accent-hover: #dcb6e6;
+  --color-accent-active: #cfa3db;
+  --color-accent-fg: #43224f;
+}
+
+/*
+ * Dark mode swaps the palette instead of adding dark: classes everywhere.
+ * Light-on-dark text scales flip (slate), tinted backgrounds go deep (rose/amber/sky),
+ * and the floral accents turn into glowing pastels.
+ */
+.dark {
+  --background: #131018;
+  --foreground: #f0eaf3;
+  --color-surface: #1f1827;
+  --color-accent: #c9a8de;
+  --color-accent-hover: #d6baea;
+  --color-accent-active: #b793cf;
+  --color-accent-fg: #24122f;
+
+  --color-slate-50: #221b2a;
+  --color-slate-200: #392f45;
+  --color-slate-400: #8d8499;
+  --color-slate-600: #c0b7c9;
+  --color-slate-700: #d6cfdc;
+  --color-slate-800: #e7e1ec;
+  --color-slate-900: #f5f1f8;
+
+  --color-rose-50: #281f31;
+  --color-rose-100: #342940;
+  --color-rose-200: #4e3d5f;
+  --color-rose-300: #6d5584;
+  --color-rose-400: #b48ed0;
+  --color-rose-500: #dca0cf;
+  --color-rose-600: #d2b0ea;
+  --color-rose-700: #bb94d6;
+  --color-amber-50: #2b2418;
+  --color-amber-900: #fde68a;
+  --color-sky-50: #1a2331;
+
+  --color-emerald-50: #10281f;
+  --color-emerald-200: #1f5a43;
+  --color-emerald-700: #6ee7b7;
+
+  --color-red-50: #2d1919;
+  --color-red-200: #5c2b2b;
+  --color-red-700: #fca5a5;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Tap feedback for touch screens: a soft blossom-colored highlight on every control */
+a,
+button,
+summary,
+label {
+  -webkit-tap-highlight-color: color-mix(in oklab, var(--color-rose-300) 45%, transparent);
+  touch-action: manipulation;
+}
+
+/* Pulse ring added by TapFeedback on press; it works even when :active is too brief to see */
+@keyframes tap-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-rose-400) 65%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+[data-tapped] {
+  animation: tap-pulse 450ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tapped] {
+    animation: none;
+  }
 }
