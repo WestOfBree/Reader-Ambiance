@@ -236,7 +236,15 @@ export const PlayerProvider = ({ children }: { children: React.ReactNode }) => {
   }, [isPlaying]);
 
   const next = useCallback(() => loadAt(indexRef.current + 1), [loadAt]);
-  const previous = useCallback(() => loadAt(indexRef.current - 1), [loadAt]);
+  const previous = useCallback(() => {
+    const player = playerRef.current;
+    if (player && readyRef.current && !isLoading && player.getCurrentTime() >= 10) {
+      player.seekTo(0, true);
+      setElapsed(0);
+    } else {
+      loadAt(indexRef.current - 1);
+    }
+  }, [isLoading, loadAt]);
 
   const seek = useCallback((seconds: number) => {
     if (!playerRef.current || !readyRef.current || isLoading || duration <= 0 || !Number.isFinite(seconds)) return;
