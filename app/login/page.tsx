@@ -19,7 +19,7 @@ const LoginPage = () => {
         <p className="text-4xl" aria-hidden="true">📚🎶</p>
         <h1 className={`${theme.heading} mt-2`}>Reader Ambiance</h1>
         <p className={`${theme.muted} mb-6 mt-1`}>
-          Sound that fits the chapter you&apos;re in. Sign in to save your favorite tracks.
+          Sound that fits the chapter you&apos;re in. Sign in to save your favorite tracks, or explore as a guest.
         </p>
         <LoginForm />
       </div>

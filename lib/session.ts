@@ -9,7 +9,7 @@ export const createSession = async (session: Session): Promise<void> => {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: SESSION_MAX_AGE,
+    ...(session.provider === "firebase" ? { maxAge: SESSION_MAX_AGE } : {}),
   });
 };
 

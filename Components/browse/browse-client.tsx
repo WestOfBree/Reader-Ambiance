@@ -11,7 +11,7 @@ import TrackRow from "@/Components/browse/track-row";
 
 const STATUS_NOTICE: Record<string, string> = {
   "signed-out": "Sign in again to save changes to your library.",
-  error: "Couldn't reach your library. Check your Firestore security rules, then refresh.",
+  error: "Couldn't save or load your library. Check your browser storage or connection, then refresh.",
 };
 
 const BrowseClient = () => {

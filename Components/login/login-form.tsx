@@ -11,6 +11,7 @@ import {
   type User,
 } from "firebase/auth";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { startGuestSession } from "@/lib/actions";
 import { theme } from "@/lib/lib";
 
 type Mode = "signin" | "signup";
@@ -73,17 +74,25 @@ const LoginForm = () => {
     });
   };
 
-  if (!isFirebaseConfigured) {
-    return (
-      <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-        Sign-in isn&apos;t configured yet. Add the Firebase web app keys to <code>.env.local</code> and restart the
-        dev server.
-      </p>
-    );
-  }
+  const continueAsGuest = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await startGuestSession();
+      router.replace("/browse");
+      router.refresh();
+    } catch (err) {
+      console.error("Could not start guest session:", err);
+      setError("Couldn't start a guest session. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
+      {isFirebaseConfigured ? (
+      <>
       <div role="tablist" aria-label="Sign in or create account" className="grid grid-cols-2 gap-1 rounded-xl bg-rose-50 p-1">
         {(["signin", "signup"] as const).map((m) => (
           <button
@@ -133,6 +142,22 @@ const LoginForm = () => {
       >
         Continue with Google
       </button>
+      </>
+      ) : (
+        <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          Account sign-in isn&apos;t configured yet. Add the Firebase web app keys to <code>.env.local</code> and restart the
+          dev server.
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={continueAsGuest}
+        className={`${theme.buttonGhost} disabled:cursor-not-allowed disabled:opacity-60`}
+      >
+        Continue as guest
+      </button>
+      <p className={theme.muted}>Guest changes are temporary and stay in this tab until you log out or close it.</p>
       <p role="alert" className="min-h-5 text-sm text-red-600">{error}</p>
     </div>
   );

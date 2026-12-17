@@ -80,7 +80,7 @@ const LibraryPage = () => {
 
       {status === "signed-out" && <p role="status" className={theme.muted}>Sign in again to save playlists.</p>}
       {status === "error" && (
-        <p role="alert" className={theme.muted}>Couldn&apos;t save or load your library. Check your connection and Firestore rules, then refresh.</p>
+        <p role="alert" className={theme.muted}>Couldn&apos;t save or load your library. Check your browser storage or connection, then refresh.</p>
       )}
 
       <details className={theme.card}>

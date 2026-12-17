@@ -27,7 +27,7 @@ const FavoritesPage = () => {
       )}
       {status === "error" && (
         <p role="status" className={`${theme.card} ${theme.muted}`}>
-          Couldn&apos;t reach your library. Check your Firestore security rules, then refresh.
+          Couldn&apos;t save or load your library. Check your browser storage or connection, then refresh.
         </p>
       )}
       {status === "ready" && groups.length === 0 && (

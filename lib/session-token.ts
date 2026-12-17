@@ -7,7 +7,7 @@ export type Session = {
   uid: string;
   name: string;
   email?: string;
-  provider: "firebase";
+  provider: "firebase" | "guest";
 };
 
 const secret = () => process.env.SESSION_SECRET ?? "dev-only-secret-change-me";
